@@ -1,0 +1,21 @@
+name: Extract project
+on: push
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project
+        run: |
+          if [ -f team-finder.zip ]; then
+            unzip -q team-finder.zip -d /tmp/project
+            cp -a /tmp/project/team-finder-main/. .
+            git rm team-finder.zip
+            git config user.name 'Алексей'
+            git config user.email 'al7xsemenov@gmail.com'
+            git add -A
+            git commit -m 'Разместить исходники TeamFinder'
+            git push
+          fi
