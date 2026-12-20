@@ -19,6 +19,9 @@ class Project(models.Model):
     participants = models.ManyToManyField(
         settings.AUTH_USER_MODEL, related_name='joined_projects', blank=True
     )
+    favorited_by = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, related_name='favorite_projects', blank=True
+    )
     skills = models.ManyToManyField(Skill, related_name='projects', blank=True)
     created_at = models.DateTimeField('Дата публикации', auto_now_add=True)
 

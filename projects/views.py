@@ -1,9 +1,11 @@
 import json
+from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.models import Skill
@@ -12,7 +14,9 @@ from .models import Project
 
 
 def project_list(request):
-    projects = Project.objects.select_related('owner').prefetch_related('participants')
+    projects = Project.objects.select_related('owner').prefetch_related(
+        'participants', 'favorited_by'
+    )
     skill = request.GET.get('skill', '')
     if skill:
         projects = projects.filter(skills__name=skill)
@@ -21,7 +25,7 @@ def project_list(request):
         'projects': projects, 'page_obj': page,
         'all_skills': Skill.objects.order_by('name').values_list('name', flat=True),
         'active_skill': skill,
-        'query_prefix': f'skill={request.GET.get("skill")}&' if skill else '',
+        'query_prefix': urlencode({'skill': skill}) + '&' if skill else '',
     })
 
 
@@ -68,6 +72,20 @@ def participate(request, pk):
         project.participants.add(request.user)
         joined = True
     return JsonResponse({'status': 'ok', 'participant': joined})
+
+
+@login_required
+@require_POST
+def favorite(request, pk):
+    project = get_object_or_404(Project, pk=pk)
+    if project.favorited_by.filter(pk=request.user.pk).exists():
+        project.favorited_by.remove(request.user)
+    else:
+        project.favorited_by.add(request.user)
+    next_url = request.POST.get('next', '')
+    if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
+    return redirect('projects:detail', pk=pk)
 
 
 def skill_list(request):

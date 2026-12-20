@@ -1,0 +1,9 @@
+{% if request.user.is_authenticated %}
+<form method="post" action="{% url 'projects:favorite' project.id %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="black-button">
+        {% if request.user in project.favorited_by.all %}★ Убрать из избранного{% else %}☆ В избранное{% endif %}
+    </button>
+</form>
+{% endif %}

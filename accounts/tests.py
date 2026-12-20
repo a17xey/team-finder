@@ -50,6 +50,15 @@ class TeamFinderTests(TestCase):
         self.assertTrue(self.client.post(url).json()['participant'])
         self.assertFalse(self.client.post(url).json()['participant'])
 
+    def test_favorite_project(self):
+        url = reverse('projects:favorite', args=[self.project.pk])
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.client.force_login(self.other)
+        self.client.post(url)
+        self.assertTrue(self.project.favorited_by.filter(pk=self.other.pk).exists())
+        self.client.post(url)
+        self.assertFalse(self.project.favorited_by.filter(pk=self.other.pk).exists())
+
     def test_skills(self):
         import json
 

@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
@@ -47,7 +49,7 @@ def user_list(request):
         'page_obj': page,
         'all_skills': Skill.objects.order_by('name').values_list('name', flat=True),
         'active_skill': skill,
-        'query_prefix': f'skill={request.GET.get("skill")}&' if skill else '',
+        'query_prefix': urlencode({'skill': skill}) + '&' if skill else '',
     })
 
 

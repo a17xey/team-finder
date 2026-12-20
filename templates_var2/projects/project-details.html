@@ -51,6 +51,7 @@
                 {% endif %}
         </div>
         <div class="project-actions">
+            {% include 'includes/favorite_button.html' %}
             <a href="#"
                class="black-button black-button-share share-button"
                data-url="/projects/{{ project.id }}">

@@ -16,6 +16,7 @@ urlpatterns = [
     path('<int:pk>/edit/', views.project_form),
     path('<int:pk>/complete/', views.complete),
     path('<int:pk>/toggle-participate/', views.participate),
+    path('<int:pk>/favorite/', views.favorite, name='favorite'),
     path('<int:pk>/skills/add/', views.add_skill),
     path('<int:pk>/skills/<int:skill_id>/remove/', views.remove_skill),
 ]
